@@ -1,13 +1,9 @@
 use laravel::db;
-use laravel::prelude::*;
+use laravel::inertia::{self, Page, props};
 use laravel::task;
-use serde_json::json;
 
-pub async fn show() -> laravel::Result<Json<serde_json::Value>> {
+pub async fn show() -> laravel::Result<Page> {
     let (users, posts) = task::try_join!(db::table("users").count(), db::table("posts").count(),)?;
 
-    Ok(Json(json!({
-        "users": users,
-        "posts": posts,
-    })))
+    Ok(inertia::render("Dashboard", props! { users, posts }))
 }

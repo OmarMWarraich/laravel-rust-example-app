@@ -6,13 +6,21 @@ async fn posts_are_listed_with_their_relationships(app: Application) -> laravel:
     let user = User::factory().create().await?;
     let post = Post::factory().for_(Post::user, &user).create().await?;
     Comment::factory().for_(Comment::post, &post).create().await?;
+    let post_id = post.id;
+    let user_id = user.id;
 
     app.get("/posts")
         .await
         .assert_ok()
-        .assert_json_path("0.id", post.id)
-        .assert_json_path("0.user.id", user.id)
-        .assert_json_path("0.comments.0.post_id", post.id);
+        .assert_inertia()
+        .component("Posts/Index")
+        .has_count("posts", 1)
+        .first("posts", |post| {
+            post.equals("id", post_id)
+                .scope("user", |author| author.equals("id", user_id).etc())
+                .has_count("comments", 1)
+                .etc()
+        });
 
     Ok(())
 }
@@ -23,12 +31,17 @@ async fn a_post_is_shown_with_its_relationships(app: Application) -> laravel::Re
     let post = Post::factory().for_(Post::user, &user).create().await?;
     Comment::factory().for_(Comment::post, &post).create().await?;
 
-    app.get(format!("/posts/{}", post.id))
+    let post_id = post.id;
+    let user_id = user.id;
+
+    app.get(format!("/posts/{post_id}"))
         .await
         .assert_ok()
-        .assert_json_matches(|json| {
-            json.equals("id", post.id)
-                .scope("user", |author| author.equals("id", user.id).etc())
+        .assert_inertia()
+        .component("Posts/Show")
+        .scope("post", |post| {
+            post.equals("id", post_id)
+                .scope("user", |author| author.equals("id", user_id).etc())
                 .has_count("comments", 1)
                 .etc()
         });
