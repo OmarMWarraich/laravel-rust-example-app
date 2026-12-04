@@ -85,3 +85,49 @@ async fn post_input_is_validated(app: Application) -> laravel::Result<()> {
 
     Ok(())
 }
+
+#[laravel::test]
+async fn authors_can_update_and_delete_their_posts(app: Application) -> laravel::Result<()> {
+    let user = User::factory().create().await?;
+    let post = Post::factory().for_(Post::user, &user).create().await?;
+    let url = format!("/posts/{}", post.id);
+
+    app.patch(&url)
+        .acting_as(&user)
+        .form([("title", "Updated title"), ("body", "Updated body.")])
+        .await
+        .assert_redirect_to(&url);
+
+    app.assert_database_has(
+        "posts",
+        json!({ "id": post.id, "title": "Updated title", "body": "Updated body." }),
+    )
+    .await;
+
+    app.delete(&url).acting_as(&user).await.assert_redirect_to("/posts");
+
+    app.assert_database_missing("posts", json!({ "id": post.id })).await;
+
+    Ok(())
+}
+
+#[laravel::test]
+async fn users_cannot_change_another_users_post(app: Application) -> laravel::Result<()> {
+    let author = User::factory().create().await?;
+    let other = User::factory().create().await?;
+    let post = Post::factory().for_(Post::user, &author).create().await?;
+    let url = format!("/posts/{}", post.id);
+
+    app.patch(&url)
+        .acting_as(&other)
+        .form([("title", "Hijacked"), ("body", "Not allowed.")])
+        .await
+        .assert_forbidden();
+
+    app.delete(&url).acting_as(&other).await.assert_forbidden();
+
+    app.assert_database_has("posts", json!({ "id": post.id, "title": post.title }))
+        .await;
+
+    Ok(())
+}

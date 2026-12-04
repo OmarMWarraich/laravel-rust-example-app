@@ -1,4 +1,5 @@
 // src/models/post.rs
+use laravel::auth::policy;
 use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
@@ -20,6 +21,19 @@ pub struct Post {
     pub user: BelongsTo<User>,
     #[has_many]
     pub comments: HasMany<Comment>,
+}
+
+pub struct PostPolicy;
+
+#[policy]
+impl PostPolicy {
+    pub fn update(user: &User, post: &Post) -> bool {
+        user.id == post.user_id
+    }
+
+    pub fn delete(user: &User, post: &Post) -> bool {
+        user.id == post.user_id
+    }
 }
 
 #[factory(Post)]
