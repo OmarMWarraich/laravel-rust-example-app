@@ -1,34 +1,99 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Laravel Rust Example App
 
-## About Laravel
+A full-stack Laravel for Rust example application adapted from the
+[Introducing Laravel Rust](https://laravel.com/blog/introducing-laravel-for-rust)
+guide. The application combines Rust HTTP handlers and database models with an
+Inertia, React, TypeScript, and Tailwind frontend.
 
-Laravel for Rust is a full-stack web framework built for ambitious applications. We believe building software should be a productive, rewarding experience from day one. Laravel gives you everything you need out of the box by handling the foundational pieces of modern web development, such as:
+## Features
 
-- [Simple, fast routing engine](https://laravel.com/rust/docs/routing).
-- Modern frontends in React or Vue with [Inertia](https://laravel.com/rust/docs/inertia).
-- Expressive [request validation](https://laravel.com/rust/docs/validation).
-- Multiple back-ends for [session](https://laravel.com/rust/docs/session) and [cache](https://laravel.com/rust/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/rust/docs/models).
-- Database agnostic [schema migrations](https://laravel.com/rust/docs/migrations).
-- [Robust background job processing](https://laravel.com/rust/docs/queues).
-- [Concurrent task management](https://laravel.com/rust/docs/tasks).
-- [Durable, fault-tolerant workflows](https://laravel.com/rust/docs/workflows).
-- [Real-time event broadcasting](https://laravel.com/rust/docs/broadcasting).
+- Typed routes, request validation, and route model binding
+- PostgreSQL-backed users, posts, and comments
+- Model relationships and eager loading
+- Post creation for authenticated users
+- Concurrent dashboard count queries
+- Database-backed sessions, cache, and queues
+- Isolated HTTP feature tests
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Requirements
 
-## Learning Laravel
+- Rust 1.99 or newer
+- Node.js 22.18 or newer
+- PostgreSQL
+- The `laravel` CLI, or `cargo run -- <command>` as an alternative
 
-Laravel for Rust has extensive and thorough [documentation](https://laravel.com/rust/docs), making it a breeze to get started with the framework. If you're new to Laravel for Rust, start with the [installation guide](https://laravel.com/rust/docs/installation).
+## Setup
 
-## Code of Conduct
+1. Install dependencies:
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+   ```bash
+   cargo fetch
+   npm install
+   ```
 
-## Security Vulnerabilities
+2. Create the local environment file:
 
-Please review [our security policy](https://github.com/laravel/rust/security/policy) on how to report security vulnerabilities.
+   ```bash
+   cp .env.example .env
+   ```
 
-## License
+3. Create the PostgreSQL database referenced by `DATABASE_URL`. The default
+   configuration expects a database named `rust-example-app`.
 
-Laravel for Rust is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+4. Generate an application key and run the migrations:
+
+   ```bash
+   laravel key:generate
+   laravel migrate
+   ```
+
+   If the Laravel CLI is not installed, use:
+
+   ```bash
+   cargo run -- key:generate
+   cargo run -- migrate
+   ```
+
+## Development
+
+Start the Rust server, queue worker, and Vite frontend:
+
+```bash
+laravel dev
+```
+
+The application is served from `http://localhost:8000`.
+
+## Example Endpoints
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/` | Inertia welcome page |
+| `GET` | `/greeting` | Inline route example |
+| `GET` | `/users/{user}` | Route model binding example |
+| `GET` | `/posts` | Posts with eager-loaded users and comments |
+| `GET` | `/posts/{post}` | One post with eager-loaded relationships |
+| `POST` | `/posts` | Creates a validated post for an authenticated user |
+| `GET` | `/dashboard` | Concurrent user and post counts |
+
+## Verification
+
+```bash
+cargo fmt --check
+cargo clippy --all-targets
+cargo test
+npm run types:check
+npm run build
+```
+
+## Useful Commands
+
+```bash
+laravel route:list
+laravel make:migration create_example_table
+laravel migrate
+cargo test posts
+```
+
+See the [Laravel for Rust documentation](https://laravel.com/rust/docs) for the
+full framework reference.
