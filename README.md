@@ -10,7 +10,9 @@ Inertia, React, TypeScript, and Tailwind frontend.
 - Typed routes, request validation, and route model binding
 - PostgreSQL-backed users, posts, and comments
 - Model relationships and eager loading
-- Post creation for authenticated users
+- Session registration, login, logout, and remembered logins
+- Ownership policies for post updates and deletions
+- Post creation and editing for authenticated users
 - Concurrent dashboard count queries
 - Database-backed sessions, cache, and queues
 - Isolated HTTP feature tests
@@ -74,7 +76,14 @@ The application is served from `http://localhost:8000`.
 | `GET` | `/posts` | Posts with eager-loaded users and comments |
 | `GET` | `/posts/{post}` | One post with eager-loaded relationships |
 | `POST` | `/posts` | Creates a validated post for an authenticated user |
+| `PATCH` | `/posts/{post}` | Updates a post owned by the authenticated user |
+| `DELETE` | `/posts/{post}` | Deletes a post owned by the authenticated user |
 | `GET` | `/dashboard` | Concurrent user and post counts |
+| `GET` | `/login` | Login form |
+| `POST` | `/login` | Starts an authenticated session |
+| `GET` | `/register` | Registration form |
+| `POST` | `/register` | Creates and authenticates a user |
+| `POST` | `/logout` | Ends the authenticated session |
 
 ## Verification
 
