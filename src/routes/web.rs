@@ -22,9 +22,13 @@ pub fn routes(route: &mut Router) {
         route.post("/register", auth::register);
     });
 
+    route.post("/api/auth/login", auth::api_login);
+    route.post("/api/auth/register", auth::api_register);
+
     route.middleware(Authenticate).group(|route| {
         route.get("/dashboard", dashboard::show);
         route.post("/logout", auth::logout);
+        route.post("/api/auth/logout", auth::api_logout);
         route.post("/posts", posts::store);
         route.patch("/posts/{post}", posts::update);
         route.delete("/posts/{post}", posts::destroy);

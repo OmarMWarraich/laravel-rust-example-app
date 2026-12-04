@@ -84,6 +84,9 @@ The application is served from `http://localhost:8000`.
 | `GET` | `/register` | Registration form |
 | `POST` | `/register` | Creates and authenticates a user |
 | `POST` | `/logout` | Ends the authenticated session |
+| `POST` | `/api/auth/login` | Logs in with JSON credentials |
+| `POST` | `/api/auth/register` | Registers and authenticates with JSON |
+| `POST` | `/api/auth/logout` | Logs out an authenticated JSON client |
 
 ## Verification
 

@@ -75,3 +75,43 @@ async fn invalid_credentials_are_rejected(app: Application) -> laravel::Result<(
 
     Ok(())
 }
+
+#[laravel::test]
+async fn api_clients_can_register_login_and_logout(app: Application) -> laravel::Result<()> {
+    let register = app
+        .post("/api/auth/register")
+        .json(json!({
+            "name": "API User",
+            "email": "api@example.com",
+            "password": "password123",
+            "password_confirmation": "password123",
+        }))
+        .await;
+
+    register
+        .assert_ok()
+        .assert_json_path("email", "api@example.com")
+        .assert_authenticated();
+
+    app.post("/api/auth/logout")
+        .with_cookies_from(&register)
+        .await
+        .assert_ok()
+        .assert_json(json!({ "logged_out": true }))
+        .assert_guest();
+
+    let login = app
+        .post("/api/auth/login")
+        .json(json!({
+            "email": "api@example.com",
+            "password": "password123",
+        }))
+        .await;
+
+    login
+        .assert_ok()
+        .assert_json_path("email", "api@example.com")
+        .assert_authenticated();
+
+    Ok(())
+}
