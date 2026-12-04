@@ -1,4 +1,3 @@
-// database/migrations/2026_10_27_143000_create_posts_table.rs
 use laravel::db::AnyTransaction;
 
 pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
@@ -6,7 +5,9 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
         .create("posts", |table| {
             table.id();
             table.foreign_id("user_id").constrained().cascade_on_delete();
-            table.string("title");
+            table.string("title").unique();
+            table.text("body");
+            table.big_integer("votes").default(0);
             table.timestamp("published_at").nullable();
             table.timestamps();
 

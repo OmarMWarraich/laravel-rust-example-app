@@ -1,13 +1,13 @@
 // src/models/post.rs
-use laravel::model::{BelongsTo, HasMany, model};
+use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
 use crate::models::{Comment, User};
 
 #[model]
 pub struct Post {
-    pub id: i64,
-    pub user_id: i64,
+    pub id: u64,
+    pub user_id: u64,
     pub title: String,
     pub body: String,
     #[default]
@@ -20,4 +20,21 @@ pub struct Post {
     pub user: BelongsTo<User>,
     #[has_many]
     pub comments: HasMany<Comment>,
+}
+
+#[factory(Post)]
+pub struct PostFactory;
+
+impl PostFactory {
+    fn definition(fake: &mut Faker) -> impl IntoCreate<Post> {
+        create!(Post {
+            user: User::factory(),
+            title: fake.sentence(),
+            body: fake.paragraph(),
+        })
+    }
+
+    pub fn published(self) -> Self {
+        self.state(|post, _| post.published_at(laravel::now()))
+    }
 }

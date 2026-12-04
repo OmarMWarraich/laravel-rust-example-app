@@ -13,6 +13,25 @@ pub struct StorePost {
     pub body: String,
 }
 
+pub async fn index() -> laravel::Result<Json<Vec<Post>>> {
+    let posts = Post::query()
+        .latest(Post::created_at)
+        .with((Post::user, Post::comments))
+        .get()
+        .await?;
+
+    Ok(Json(posts))
+}
+
+pub async fn show(post: Post) -> laravel::Result<Json<Post>> {
+    let post = Post::query()
+        .with((Post::user, Post::comments))
+        .find_or_fail(post.id)
+        .await?;
+
+    Ok(Json(post))
+}
+
 pub async fn store(
     Authenticated(user): Authenticated<User>,
     Valid(input): Valid<StorePost>,
