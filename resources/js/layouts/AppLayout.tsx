@@ -1,4 +1,4 @@
-import { Link, usePage } from '@inertiajs/react';
+import { Form, Link, usePage } from '@inertiajs/react';
 import type { ReactNode } from 'react';
 
 interface PageProps {
@@ -30,7 +30,26 @@ export default function AppLayout({ children }: { children: ReactNode }) {
                         <Link href="/posts" className="transition hover:text-orange-600">
                             Posts
                         </Link>
-                        {auth.user && <span className="text-stone-500">{auth.user.name}</span>}
+                        {auth.user ? (
+                            <>
+                                <span className="text-stone-500">{auth.user.name}</span>
+                                <Form action="/logout" method="post">
+                                    <button className="transition hover:text-orange-600">Log out</button>
+                                </Form>
+                            </>
+                        ) : (
+                            <>
+                                <Link href="/login" className="transition hover:text-orange-600">
+                                    Log in
+                                </Link>
+                                <Link
+                                    href="/register"
+                                    className="rounded-full bg-stone-900 px-4 py-2 text-white transition hover:bg-orange-600"
+                                >
+                                    Register
+                                </Link>
+                            </>
+                        )}
                     </div>
                 </nav>
             </header>
