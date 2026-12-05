@@ -1,6 +1,6 @@
 use laravel::auth::Auth;
 use laravel::hash::Password;
-use laravel::inertia::{self, Inertia, Page, props};
+use laravel::inertia::{self, Inertia, Page};
 use laravel::model::create;
 use laravel::prelude::*;
 use laravel::rate_limit::{self, Limit};
@@ -40,38 +40,17 @@ pub async fn show_login() -> Page {
 }
 
 pub async fn login(auth: Auth<User>, input: ValidRequest<Login>) -> laravel::Result<Redirect> {
-    let limit = Limit::per_minute(5);
-    let key = format!("login:{}|{}", input.email, input.request().ip());
-
-    rate_limit::check(&key, limit).await??;
-
-    if let Err(error) = auth
-        .attempt(&input.email, &input.password)
-        .remember(input.remember)
-        .await
-    {
-        rate_limit::hit(&key, limit).await?;
-        return Err(error);
-    }
-
-    rate_limit::clear(&key).await?;
+    attempt_login(auth, input).await?;
 
     Ok(Redirect::intended(dashboard::show, ()))
 }
 
 pub async fn show_register() -> Page {
-    inertia::render("Auth/Register", props! {})
+    inertia::render("Auth/Register", ())
 }
 
 pub async fn register(auth: Auth<User>, Valid(input): Valid<Register>) -> laravel::Result<Redirect> {
-    let user = create!(User {
-        name: &input.name,
-        email: &input.email,
-        password: &input.password,
-    })
-    .await?;
-
-    auth.login(&user).await?;
+    create_and_login(auth, input).await?;
 
     Ok(redirect!(dashboard::show))
 }
@@ -84,6 +63,37 @@ pub async fn logout(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redir
 }
 
 pub async fn api_login(auth: Auth<User>, input: ValidRequest<Login>) -> laravel::Result<Json<User>> {
+    let user = attempt_login(auth, input).await?;
+
+    Ok(Json(user))
+}
+
+pub async fn api_register(auth: Auth<User>, Valid(input): Valid<Register>) -> laravel::Result<Json<User>> {
+    let user = create_and_login(auth, input).await?;
+
+    Ok(Json(user))
+}
+
+pub async fn api_logout(auth: Auth<User>) -> laravel::Result<Json<serde_json::Value>> {
+    auth.logout().await?;
+
+    Ok(Json(json!({ "logged_out": true })))
+}
+
+async fn create_and_login(auth: Auth<User>, input: Register) -> laravel::Result<User> {
+    let user = create!(User {
+        name: &input.name,
+        email: &input.email,
+        password: &input.password,
+    })
+    .await?;
+
+    auth.login(&user).await?;
+
+    Ok(user)
+}
+
+async fn attempt_login(auth: Auth<User>, input: ValidRequest<Login>) -> laravel::Result<User> {
     let limit = Limit::per_minute(5);
     let key = format!("login:{}|{}", input.email, input.request().ip());
 
@@ -103,24 +113,5 @@ pub async fn api_login(auth: Auth<User>, input: ValidRequest<Login>) -> laravel:
 
     rate_limit::clear(&key).await?;
 
-    Ok(Json(user))
-}
-
-pub async fn api_register(auth: Auth<User>, Valid(input): Valid<Register>) -> laravel::Result<Json<User>> {
-    let user = create!(User {
-        name: &input.name,
-        email: &input.email,
-        password: &input.password,
-    })
-    .await?;
-
-    auth.login(&user).await?;
-
-    Ok(Json(user))
-}
-
-pub async fn api_logout(auth: Auth<User>) -> laravel::Result<Json<serde_json::Value>> {
-    auth.logout().await?;
-
-    Ok(Json(json!({ "logged_out": true })))
+    Ok(user)
 }

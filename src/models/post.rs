@@ -1,4 +1,3 @@
-// src/models/post.rs
 use laravel::auth::policy;
 use laravel::model::{BelongsTo, Faker, HasMany, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;

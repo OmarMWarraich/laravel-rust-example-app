@@ -1,4 +1,3 @@
-// src/http/handlers/posts.rs
 use laravel::auth::Auth;
 use laravel::inertia::{self, Page, props};
 use laravel::model::{create, update};
